@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Event Data Extractor</title>
+    
+    <style>
+       /* Base Styles */
+/* Defines the color palette and foundational reset */
+:root {
+    --color-gray-50: #f9fafb; /* Lighter than 100, for section backgrounds */
+    --color-gray-100: #f3f4f6;
+    --color-gray-200: #e5e7eb;
+    --color-gray-300: #d1d5db;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-800: #1f2937;
+    --color-gray-900: #111827; /* Darkest text */
+    --color-white: #ffffff;
+    --color-red-600: #dc2626;
+    --color-red-700: #b91c1c;
+    --color-red-100: #fee2e2;
+    --color-red-800: #991b1b;
+    --color-blue-500: #3b82f6;
+    --color-blue-100: #dbeafe;
+    --color-blue-800: #1e40af;
+    --color-green-100: #d1fae5;
+    --color-green-800: #065f46;
+    --color-indigo-600: #4f46e5;
+    --color-indigo-700: #4338ca;
+    --color-yellow-100: #fef3c7;
+    --color-yellow-800: #92400e;
+
+    /* Spacing and Border Variables */
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    /* Layout */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem; /* Increased padding */
+    margin: 0;
+
+    /* Appearance */
+    background-color: var(--color-gray-50); /* Slightly lighter background */
+    font-family: 'Inter', sans-serif, system-ui;
+    line-height: 1.6; /* Improved line-height */
+    color: var(--color-gray-800);
+}
+
+.container {
+    /* Box Model & Layout */
+    width: 100%;
+    max-width: 48rem; /* Slightly wider max width */
+    padding: 3rem; 
+
+    /* Appearance */
+    background-color: var(--color-white);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-gray-200);
+    box-shadow: var(--shadow-xl); /* Softer, more modern shadow */
+}
+
+/* --- Global Typography & Headings --- */
+h3 {
+    /* Typography */
+    font-size: 1.5rem; /* Larger heading */
+    font-weight: 700;
+    color: var(--color-gray-900);
+    margin: 0 0 1rem 0;
+}
+
+.sub-header {
+    color: var(--color-gray-500); 
+    font-size: 1rem; 
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+/* --- Status Message Styles --- */
+#status-message {
+    /* Layout & Box Model */
+    text-align: center;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem; /* Increased margin */
+    
+    /* Appearance */
+    border-radius: var(--radius-md);
+    border: 1px solid transparent; /* Prepare for colored border */
+    
+    /* Typography */
+    font-size: 0.9375rem;
+    font-weight: 600;
+    
+    /* Animation */
+    transition: all 0.3s ease-in-out;
+}
+
+/* Status Colors (Added borders for better separation) */
+.bg-blue-100 { background-color: var(--color-blue-100); border-color: var(--color-blue-500); }
+.text-blue-800 { color: var(--color-blue-800); }
+.bg-green-100 { background-color: var(--color-green-100); border-color: var(--color-green-800); }
+.text-green-800 { color: var(--color-green-800); }
+.bg-red-100 { background-color: var(--color-red-100); border-color: var(--color-red-600); }
+.text-red-800 { color: var(--color-red-800); }
+.bg-yellow-100 { background-color: var(--color-yellow-100); border-color: var(--color-yellow-800); }
+.text-yellow-800 { color: var(--color-yellow-800); }
+
+/* Loading Animation */
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* --- Input Area Styles --- */
+.input-group {
+    margin-bottom: 2.5rem;
+}
+
+.relative {
+    position: relative;
+}
+
+#textInput {
+    /* Box Model */
+    width: 90%;
+    min-height: 9rem; /* Slightly taller textarea */
+    padding: 1.25rem;
+    padding-right: 4.5rem; 
+    resize: vertical;
+
+    /* Appearance */
+    border: 2px solid var(--color-gray-300); /* Thicker border */
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    background-color: var(--color-white);
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    font-size: 1rem;
+    color: var(--color-gray-800);
+}
+
+#textInput:focus {
+    outline: none;
+    border-color: var(--color-indigo-600); /* Focus color changed to indigo */
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.3); /* Stronger ring effect */
+}
+
+/* Button Group Positioning */
+.button-group {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem; /* Increased gap */
+}
+
+/* Button Base Styles */
+.control-button {
+    /* Box Model & Layout */
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    
+    /* Appearance */
+    color: var(--color-white);
+    border-radius: 50%; /* Perfect circle */
+    box-shadow: var(--shadow-md);
+    transition: background-color 0.15s ease-in-out, transform 0.1s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-button:not(:disabled):active {
+    transform: scale(0.95);
+}
+
+.control-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Record Button */
+#recordButton {
+    background-color: var(--color-red-600);
+}
+#recordButton:not(:disabled):hover {
+    background-color: var(--color-red-700);
+}
+
+/* Stop Button (Stop button is styled as red when active for visual stop urgency) */
+#stopButton {
+    background-color: var(--color-red-600);
+}
+#stopButton:not(:disabled):hover {
+    background-color: var(--color-red-700);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.svg-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    stroke-width: 2.5; /* Slightly thicker stroke */
+}
+
+/* Custom pulsing animation for the recording state */
+.recording-pulse {
+    animation: pulse-red 1s infinite;
+}
+@keyframes pulse-red {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); /* Larger pulse */
+    }
+}
+
+/* --- Extracted Data Styles --- */
+.extracted-header {
+    border-bottom: 2px solid var(--color-gray-200);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+#extracted-data {
+    /* Box Model */
+    padding: 1.5rem;
+    border: 1px solid var(--color-gray-200);
+
+    /* Appearance */
+    background-color: var(--color-gray-50); /* Light background to frame the data */
+    border-radius: var(--radius-lg);
+    
+    /* Typography */
+    line-height: 1.8;
+    font-size: 0.95rem;
+    transition: background-color 0.3s;
+}
+
+#extracted-data p {
+    margin: 0;
+    padding: 0.35rem 0;
+    display: flex; /* Use flex for alignment */
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--color-gray-800);
+}
+
+#extracted-data strong {
+    flex-shrink: 0; /* Prevent label from shrinking */
+    min-width: 7rem; /* Give labels consistent width */
+    font-weight: 600;
+    color: var(--color-gray-600);
+}
+
+#extracted-data span {
+    color: var(--color-gray-900);
+    font-weight: 500;
+    flex-grow: 1;
+}
+
+/* --- Create Event Button --- */
+.create-event-container {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+#createEventButton {
+    /* Box Model & Layout */
+    width: 100%;
+    padding: 0.75rem 1rem; /* Taller button */
+    border: none;
+    cursor: pointer;
+    
+    /* Appearance */
+    background-color: var(--color-indigo-600);
+    color: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    transition: background-color 0.15s ease-in-out, transform 0.1s ease-in-out;
+    
+    /* Typography */
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+#createEventButton:hover {
+    background-color: var(--color-indigo-700);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.1);
+}
+
+#createEventButton:active {
+    transform: translateY(0);
+}
+
+    </style>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <p class="sub-header">
+            Type your event details or speak to instantly extract structured data.
+        </p>
+        
+        <div id="status-message" class="bg-blue-100 text-blue-800">
+            <span id="status-text">Enter text or start recording to begin extraction.</span>
+        </div>
+
+        <div class="input-group">
+            <h3 style="font-size: 1.25rem;">Event Description Input</h3>
+            
+            <div class="relative">
+                <textarea id="textInput" rows="5" placeholder="Example: The 'Future of AI' conference is on 2026-05-15 in California, USA. We expect 1500 people, and the ticket is ₹499.99."
+                      ></textarea>
+                
+                <div class="button-group">
+                    <button id="recordButton" class="control-button" title="Start Recording">
+                        <svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-18 0v1.5a6 6 0 0 0 6 6m0-6H6m6 0v1.5M12 4.5v1.5m-6 0v-1.5a6 6 0 0 1 6-6v-1.5" />
+                        </svg>
+                    </button>
+                    <button id="stopButton" disabled class="control-button hidden" title="Stop Recording">
+                        <svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 6h12v12H6z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <h3 class="extracted-header">Extracted Event Details:</h3>
+        <div id="extracted-data">
+            <p id="data-event_name"><strong>Event Name:</strong> <span>Awaiting input...</span></p>
+            <p id="data-event_date"><strong>Date:</strong> <span>Awaiting input...</span></p>
+            <p id="data-country"><strong>Country:</strong> <span>Awaiting input...</span></p>
+            <p id="data-state"><strong>State/Region:</strong> <span>Awaiting input...</span></p>
+            <p id="data-people_count"><strong>People Count:</strong> <span>Awaiting input...</span></p>
+            <p id="data-entry_fee"><strong>Entry Fee:</strong> <span>Awaiting input...</span></p>
+
+        </div>
+
+        <div class="create-event-container">
+            <button id="createEventButton" class="hidden" title="Create event with extracted data">
+                Create Event
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Configuration and API Setup ---
+        const MAX_RETRIES = 5;
+        const TEXT_INPUT_DELAY = 1000; // 1 second delay for automatic text extraction
+
+        // --- DOM Elements and State ---
+        const textInput = document.getElementById('textInput');
+        const recordButton = document.getElementById('recordButton');
+        const stopButton = document.getElementById('stopButton');
+        const statusText = document.getElementById('status-text');
+        const statusDiv = document.getElementById('status-message');
+        const extractedData = document.getElementById('extracted-data');
+        
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let audioStream;
+        let extractionTimeout; // Timer for automatic text extraction
+
+        // --- Utility Functions ---
+
+        /**
+         * Converts an Audio Blob to a Base64 string required by the API.
+         * @param {Blob} blob - The audio data blob.
+         * @returns {Promise<string>} - Base64 encoded string.
+         */
+        function audioToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    // Strip the MIME type prefix (e.g., "data:audio/webm;base64,")
+                    const base64String = reader.result.split(',')[1];
+                    resolve(base64String);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        /**
+         * Displays a status message in the dedicated area.
+         * @param {string} text - The message text.
+         * @param {string} type - 'info', 'success', 'error', 'loading'.
+         */
+        function updateStatus(text, type = 'info') {
+            statusText.textContent = text;
+            // Clear existing type classes
+            // Reset to base classes for the element's default padding/margin
+            statusDiv.className = ''; 
+            statusDiv.classList.add('text-center'); 
+
+            // Apply new type classes (using the vanilla CSS class names added above)
+            if (type === 'info') statusDiv.classList.add('bg-blue-100', 'text-blue-800');
+            else if (type === 'success') statusDiv.classList.add('bg-green-100', 'text-green-800');
+            else if (type === 'error') statusDiv.classList.add('bg-red-100', 'text-red-800');
+            else if (type === 'loading') statusDiv.classList.add('bg-yellow-100', 'text-yellow-800', 'animate-pulse');
+            else { /* Default/Reset */
+                statusDiv.style.backgroundColor = 'var(--color-gray-100)';
+                statusText.style.color = 'var(--color-gray-600)';
+                statusDiv.style.borderColor = 'var(--color-gray-300)';
+            }
+        }
+
+        /**
+         * Populates the display area with the extracted event data.
+         * @param {Object} data - The structured JSON object from the model.
+         * @param {string} inputType - 'text' or 'audio'.
+         */
+        function populateResults(data, inputType) {
+            // Default to 'Awaiting input...' if a field is missing or null
+            const defaultText = 'Awaiting input...';
+            document.getElementById('data-event_name').querySelector('span').textContent = data.event_name || defaultText;
+            document.getElementById('data-event_date').querySelector('span').textContent = data.event_date || defaultText;
+            document.getElementById('data-country').querySelector('span').textContent = data.country || defaultText;
+            document.getElementById('data-state').querySelector('span').textContent = data.state || defaultText;
+            
+            // Format number fields
+            document.getElementById('data-people_count').querySelector('span').textContent = data.people_count !== undefined && data.people_count !== null ? data.people_count.toLocaleString() : defaultText;
+            
+            let entryFeeText = defaultText;
+            if (data.entry_fee !== undefined && data.entry_fee !== null) {
+                // Ensure the currency symbol is only prepended if a value exists
+                entryFeeText = `₹${parseFloat(data.entry_fee).toFixed(2)}`;
+            }
+            document.getElementById('data-entry_fee').querySelector('span').textContent = entryFeeText;
+
+          
+
+
+            // Change the background color to var(--color-white) for extracted data 
+            extractedData.style.backgroundColor = 'var(--color-white)';
+            if (Object.values(data).every(val => !val)) {
+                 // Revert to default light gray if all fields are empty
+                 extractedData.style.backgroundColor = 'var(--color-gray-50)'; 
+            }
+
+            if (inputType === 'audio' && data.transcription) {
+                // Update the text input box with the transcription
+                textInput.value = data.transcription;
+                updateStatus('✅ Audio transcribed and details extracted!', 'success');
+            } else if (inputType === 'text' && Object.values(data).some(val => val)) {
+                updateStatus('✅ Details extracted from text input!', 'success');
+            }
+
+            // Save structured output to sessionStorage so the Create Event button can use it
+            try {
+                const hasExtractedData = Object.values(data).some(val => val !== null && val !== undefined);
+                const createBtn = document.getElementById('createEventButton');
+
+                if (hasExtractedData) {
+                    sessionStorage.setItem('extractedEvent', JSON.stringify(data));
+                    if (createBtn) createBtn.classList.remove('hidden');
+                } else {
+                    sessionStorage.removeItem('extractedEvent');
+                    if (createBtn) createBtn.classList.add('hidden');
+                }
+            } catch (err) {
+                console.warn('Could not save extracted data to sessionStorage', err);
+            }
+        }
+        
+        /**
+         * Core API call with exponential backoff logic (targeting Flask proxy).
+         */
+        async function fetchWithRetry(url, payload, retries = 0) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                // Retry logic for transient errors (429)
+                if (response.status === 429 && retries < MAX_RETRIES) {
+                    const delay = Math.pow(2, retries) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, payload, retries + 1);
+                }
+                
+                // Try to get JSON response, but handle cases where body is empty
+                const textResponse = await response.text();
+                const jsonResponse = textResponse ? JSON.parse(textResponse) : {};
+
+                if (!response.ok || jsonResponse.error) {
+                    // Check for general HTTP error (4xx/5xx) or a specific error message in the JSON
+                    const errorMsg = jsonResponse.error || `HTTP error! status: ${response.status}`;
+                    throw new Error(errorMsg);
+                }
+                
+                return jsonResponse;
+
+            } catch (error) {
+                if (retries < MAX_RETRIES) {
+                    const delay = Math.pow(2, retries) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, payload, retries + 1);
+                }
+                throw error;
+            }
+        }
+
+        // --- Processing Logic (Text - Now called automatically) ---
+        async function processTextExtraction() {
+            const userText = textInput.value.trim();
+
+            if (!userText) {
+                // Clear results if input is empty
+                populateResults({});
+                updateStatus("Enter text or start recording to begin extraction.", 'info');
+                return;
+            }
+            
+            // Do not extract if the status shows recording is active
+            if (isRecording) return; 
+
+            try {
+                // UI updates
+                textInput.disabled = true; // Prevent changes during API call
+                updateStatus('Analyzing text and extracting data...', 'loading');
+                
+                // NOTE: This URL assumes a proxy or a Flask backend is running on the same host/port
+                const FLASK_URL = '/api/extract_text'; 
+
+                const payload = {
+                    userText: userText
+                };
+
+                // The Flask backend will call Gemini and return the extracted JSON directly
+                const extractedJson = await fetchWithRetry(FLASK_URL, payload);
+                
+                populateResults(extractedJson, 'text');
+
+            } catch (error) {
+                console.error("Error processing text:", error);
+                updateStatus(`❌ Extraction Failed from text: ${error.message}.`, 'error');
+                populateResults({});
+            } finally {
+                // Reset UI for next input
+                textInput.disabled = false;
+            }
+        }
+
+        // --- Text Input Change Listener (Automatic Extraction) ---
+        textInput.addEventListener('keyup', () => {
+            // Clear any existing timeout
+            clearTimeout(extractionTimeout);
+            
+            // Set a new timeout to trigger extraction after user stops typing
+            extractionTimeout = setTimeout(processTextExtraction, TEXT_INPUT_DELAY);
+        });
+        
+        // Also listen for paste and other changes that don't involve a keyup
+        textInput.addEventListener('input', () => {
+             clearTimeout(extractionTimeout);
+             extractionTimeout = setTimeout(processTextExtraction, TEXT_INPUT_DELAY);
+        });
+
+
+        // --- Recording Handlers (Audio) ---
+
+        async function startRecording() {
+            try {
+                // Clear any pending text extraction
+                clearTimeout(extractionTimeout);
+
+                // Request access to the microphone
+                audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Use the best available format (audio/webm is common and works well)
+                mediaRecorder = new MediaRecorder(audioStream);
+                
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstart = () => {
+                    textInput.value = 'Recording started... Speak your event details now.';
+                };
+
+                mediaRecorder.onstop = () => {
+                    isRecording = false;
+                    const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+                    processAudio(audioBlob);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                
+                // UI updates
+                recordButton.classList.add('hidden');
+                recordButton.classList.remove('recording-pulse');
+                stopButton.classList.remove('hidden');
+                stopButton.disabled = false;
+                stopButton.classList.add('recording-pulse');
+                textInput.disabled = true;
+                updateStatus('Recording... Speak clearly into the microphone.', 'info');
+
+            } catch (error) {
+                console.error("Error accessing microphone:", error);
+                updateStatus(`Error: Could not access microphone. ${error.message}. Please check permissions.`, 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                
+                // Stop the microphone track to release the device
+                if (audioStream) {
+                    audioStream.getTracks().forEach(track => track.stop());
+                }
+
+                // UI updates
+                recordButton.classList.remove('hidden');
+                stopButton.classList.add('hidden');
+                stopButton.disabled = true;
+                stopButton.classList.remove('recording-pulse');
+                textInput.value = 'Processing audio...';
+                textInput.disabled = false;
+                updateStatus('Processing audio and extracting data...', 'loading');
+            }
+        }
+
+        // --- Processing Logic (Audio) ---
+
+        async function processAudio(audioBlob) {
+            try {
+                const base64Audio = await audioToBase64(audioBlob);
+                
+                // NOTE: This URL assumes a proxy or a Flask backend is running on the same host/port
+                const FLASK_URL = '/api/extract_audio';
+                
+                const payload = {
+                    base64Audio: base64Audio,
+                    mimeType: audioBlob.type
+                };
+                
+                // The Flask backend handles transcription and extraction
+                const extractedJson = await fetchWithRetry(FLASK_URL, payload);
+                
+                // Update results and text input with transcription
+                populateResults(extractedJson, 'audio');
+                
+                // After successful audio processing, trigger text extraction 
+                // on the newly populated transcription text to immediately update the data
+                // based on the text input logic (which handles empty/null fields).
+                processTextExtraction();
+
+            } catch (error) {
+                console.error("Error processing audio:", error);
+                // The final finally block will handle the UI reset
+                textInput.value = 'Error during transcription/extraction. Check server logs or try again.';
+                updateStatus(`❌ Extraction Failed from audio: ${error.message}. Please try again.`, 'error');
+                populateResults({});
+            } finally {
+                // Final UI reset
+                recordButton.classList.remove('hidden');
+                textInput.disabled = false;
+            }
+        }
+
+        // --- Initial Event Listeners and Setup ---
+        recordButton.addEventListener('click', startRecording);
+        stopButton.addEventListener('click', stopRecording);
+        
+        // Create Event button: read structured JSON from sessionStorage and POST to backend
+        const createEventButton = document.getElementById('createEventButton');
+        if (createEventButton) {
+            createEventButton.addEventListener('click', async function() {
+                try {
+                    const raw = sessionStorage.getItem('extractedEvent');
+                    if (!raw) {
+                        updateStatus('No extracted data available to create event.', 'error');
+                        return;
+                    }
+
+                    const payload = JSON.parse(raw);
+
+                    // Normalize types
+                    // Ensure null/undefined check before attempting conversion
+                    if (payload.people_count !== undefined && payload.people_count !== null) {
+                        payload.people_count = parseInt(payload.people_count, 10);
+                    }
+                    if (payload.entry_fee !== undefined && payload.entry_fee !== null) {
+                        payload.entry_fee = parseFloat(payload.entry_fee);
+                    }
+
+                    updateStatus('Creating event...', 'loading');
+                    
+                    // NOTE: This URL assumes a proxy or a Flask backend is running on the same host/port
+                    const resp = await fetch('/api/events', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (resp.ok) {
+                        updateStatus('✅ Event created successfully!', 'success');
+                        sessionStorage.removeItem('extractedEvent');
+                        createEventButton.classList.add('hidden');
+                        // Optionally clear the input and results after creation
+                        textInput.value = '';
+                        populateResults({}); 
+                        updateStatus('Event successfully created. Enter new details.', 'success');
+
+                    } else {
+                        const err = await resp.json().catch(() => ({}));
+                        const msg = err.detail || err.message || `HTTP ${resp.status}`;
+                        updateStatus(`❌ Failed to create event: ${msg}`, 'error');
+                    }
+                } catch (err) {
+                    console.error('Create event failed', err);
+                    updateStatus('❌ Create event failed. See console for details.', 'error');
+                }
+            });
+        }
+        
+        // Initial setup
+        updateStatus("Enter text or start recording to begin extraction.", 'info');
+
+    </script>
+</body>
+</html>

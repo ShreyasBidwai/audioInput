@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables for Theme Consistency --- */
+        :root {
+            --color-primary: #4f46e5; /* Indigo-600 */
+            --color-primary-dark: #4338ca; /* Indigo-700 */
+            --color-background: #f9fafb; /* Gray-50 */
+            --color-card-border: #e5e7eb; /* Gray-200 */
+            --color-text-dark: #1f2937; /* Gray-800 */
+            --color-text-light: #6b7280; /* Gray-500 */
+            --color-input-border: #d1d5db; /* Gray-300 */
+            --color-error: #ef4444; /* Red-500 */
+            --color-success-bg: #d1fae5; /* Green-100 */
+            --color-success-text: #065f46; /* Green-800 */
+            --color-error-bg: #fee2e2; /* Red-100 */
+            --color-error-text: #991b1b; /* Red-800 */
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Global Body & Layout --- */
+        body {
+            /* Reset */
+            margin: 0;
+            padding: 0;
+            /* Layout */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+            /* Appearance */
+            background-color: var(--color-background);
+            font-family: 'Inter', sans-serif;
+            color: var(--color-text-dark);
+            line-height: 1.5;
+        }
+
+        /* --- Main Card Container --- */
+        .card-container {
+            width: 100%;
+            max-width: 32rem; /* Equivalent to max-w-lg */
+            background-color: white;
+            padding: 2.5rem; /* Equivalent to p-10 */
+            border-radius: 1rem; /* Equivalent to rounded-xl */
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--color-card-border);
+        }
+
+        /* --- Header Styles --- */
+        .card-container h2 {
+            font-size: 2rem;
+            font-weight: 800; /* Equivalent to font-extrabold */
+            color: var(--color-text-dark);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .card-container p {
+            text-align: center;
+            color: var(--color-text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* --- Form Group & Labels --- */
+        .form-group {
+            margin-bottom: 1.5rem; /* Equivalent to space-y-6 on the form */
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem; /* Equivalent to text-sm */
+            font-weight: 600;
+            color: var(--color-text-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        /* --- Input Fields (Text, Date, Number) --- */
+        input[type="text"], 
+        input[type="date"], 
+        input[type="number"] {
+            /* Box Model & Layout */
+            display: block;
+            width: 100%;
+            padding: 0.625rem 1rem; /* Equivalent to px-4 py-2 */
+            margin-top: 0.25rem;
+            /* Appearance */
+            border: 1px solid var(--color-input-border);
+            border-radius: 0.5rem; /* Equivalent to rounded-lg */
+            box-shadow: var(--shadow-md); /* Subtle shadow for depth */
+            transition: all 0.2s;
+            font-size: 1rem;
+            color: var(--color-text-dark);
+        }
+
+        /* --- Input Focus/Error States --- */
+        input:focus {
+            outline: none;
+            border-color: var(--color-primary); 
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3); /* Stronger blue ring */
+        }
+        .error-border {
+            border-color: var(--color-error) !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+        }
+
+        /* --- Error Messages --- */
+        .error-message {
+            color: var(--color-error); 
+            font-size: 0.75rem; /* Equivalent to text-xs */
+            margin-top: 0.25rem;
+            display: none; /* Controlled by JavaScript */
+        }
+
+        /* --- Submit Button --- */
+        #submitButton {
+            /* Layout */
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 0.75rem 1rem; /* Equivalent to py-3 px-4 */
+            /* Appearance */
+            border: none;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-md);
+            color: white;
+            background-color: var(--color-primary);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            /* Typography */
+            font-size: 0.9375rem; /* Between sm and base */
+            font-weight: 600;
+        }
+
+        #submitButton:hover {
+            background-color: var(--color-primary-dark);
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        #submitButton:disabled,
+        #submitButton.cursor-not-allowed {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* --- Submission Status Message Box --- */
+        #message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Success State */
+        #message.bg-green-100 {
+            background-color: var(--color-success-bg);
+            color: var(--color-success-text);
+            border: 1px solid var(--color-success-text);
+        }
+        
+        /* Error State */
+        #message.bg-red-100 {
+            background-color: var(--color-error-bg);
+            color: var(--color-error-text);
+            border: 1px solid var(--color-error-text);
+        }
+
+        /* Utility Class */
+        .hidden {
+            display: none !important;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+
+        <h2>Register a New Event</h2>
+        <p>
+            Please fill out the details to submit your event for review.
+        </p>
+
+        <form id="eventForm" class="space-y-6">
+            
+            <div class="form-group">
+                <label for="event_name">Event Name (3-100 chars)</label>
+                <input type="text" id="event_name" name="event_name" minlength="3" maxlength="100">
+                <span id="error-event_name" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="event_date">Date (Must be in the future)</label>
+                <input type="date" id="event_date" name="event_date">
+                <span id="error-event_date" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="country">Country (2-50 chars)</label>
+                <input type="text" id="country" name="country" minlength="2" maxlength="50">
+                <span id="error-country" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="state">State/Region (2-50 chars)</label>
+                <input type="text" id="state" name="state" minlength="2" maxlength="50">
+                <span id="error-state" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="people_count">People Count (Min 1)</label>
+                <input type="number" id="people_count" name="people_count" min="1" max="1000000">
+                <span id="error-people_count" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="entry_fee">Entry Fee ($) (Non-negative)</label>
+                <input type="number" id="entry_fee" name="entry_fee" min="0.00" step="0.01">
+                <span id="error-entry_fee" class="error-message"></span>
+            </div>
+
+            <button type="submit" id="submitButton">
+                Submit Event
+            </button>
+        </form>
+
+        <div id="message" class="hidden"></div>
+
+    </div>
+
+    <script>
+        const form = document.getElementById('eventForm');
+        const messageDiv = document.getElementById('message');
+        const submitButton = document.getElementById('submitButton');
+        // IMPORTANT: Replace with your actual backend endpoint URL
+        const BACKEND_ENDPOINT = '/api/events'; 
+
+        /**
+         * Utility function to display an error message next to the field.
+         * @param {string} id - The ID of the input field.
+         * @param {string} message - The error message to display.
+         */
+        function displayInlineError(id, message) {
+            const input = document.getElementById(id);
+            const errorSpan = document.getElementById(`error-${id}`);
+            
+            if (message) {
+                errorSpan.textContent = message;
+                errorSpan.style.display = 'block';
+                input.classList.add('error-border');
+            } else {
+                errorSpan.textContent = '';
+                errorSpan.style.display = 'none';
+                input.classList.remove('error-border');
+            }
+        }
+
+        /**
+         * Displays the final submission status message (success/network/server error).
+         * @param {string} text - The message content.
+         * @param {string} type - 'success' or 'error'.
+         */
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.classList.remove('hidden', 'bg-green-100', 'bg-red-100');
+            messageDiv.className = ''; /* Clear all previous classes */
+            messageDiv.classList.add('p-4', 'rounded-lg', 'text-sm', 'font-medium');
+
+            if (type === 'success') {
+                messageDiv.classList.add('bg-green-100');
+            } else {
+                messageDiv.classList.add('bg-red-100');
+            }
+            
+            // Optionally hide after a few seconds
+            setTimeout(() => { messageDiv.classList.add('hidden'); }, 7000);
+        }
+
+        /**
+         * Core client-side validation logic.
+         * @returns {boolean} - True if all fields are valid, false otherwise.
+         */
+        function validateForm() {
+            let valid = true;
+            const today = new Date().toISOString().split('T')[0];
+
+            // 1. Clear all previous inline errors
+            document.querySelectorAll('.error-message').forEach(span => {
+                const inputId = span.id.replace('error-', '');
+                displayInlineError(inputId, '');
+            });
+
+
+            // --- Event Name Validation ---
+            const eventName = document.getElementById('event_name').value.trim();
+            if (eventName.length < 3 || eventName.length > 100) {
+                displayInlineError('event_name', 'Event Name must be between 3 and 100 characters.');
+                valid = false;
+            }
+
+            // --- Date Validation ---
+            const eventDate = document.getElementById('event_date').value;
+            if (!eventDate) {
+                displayInlineError('event_date', 'Event Date is required.');
+                valid = false;
+            } else if (eventDate < today) {
+                displayInlineError('event_date', 'Event Date must be in the future.');
+                valid = false;
+            }
+
+            // --- Country Validation ---
+            const country = document.getElementById('country').value.trim();
+            if (country.length < 2 || country.length > 50) {
+                displayInlineError('country', 'Country must be between 2 and 50 characters.');
+                valid = false;
+            }
+
+            // --- State/Region Validation ---
+            const state = document.getElementById('state').value.trim();
+            if (state.length < 2 || state.length > 50) {
+                displayInlineError('state', 'State/Region must be between 2 and 50 characters.');
+                valid = false;
+            }
+
+            // --- People Count Validation ---
+            const peopleCountInput = document.getElementById('people_count');
+            const peopleCount = parseInt(peopleCountInput.value);
+            if (peopleCountInput.value.trim() === '') {
+                displayInlineError('people_count', 'People Count is required.');
+                valid = false;
+            } else if (isNaN(peopleCount) || peopleCount < 1 || peopleCount > 1000000) {
+                displayInlineError('people_count', 'People Count must be between 1 and 1,000,000.');
+                valid = false;
+            }
+
+            // --- Entry Fee Validation ---
+            const entryFeeInput = document.getElementById('entry_fee');
+            const entryFee = parseFloat(entryFeeInput.value);
+            if (entryFeeInput.value.trim() === '') {
+                displayInlineError('entry_fee', 'Entry Fee is required.');
+                valid = false;
+            } else if (isNaN(entryFee) || entryFee < 0) {
+                displayInlineError('entry_fee', 'Entry Fee must be a non-negative number.');
+                valid = false;
+            }
+            
+            return valid;
+        }
+
+
+        // Event listener for form submission
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault(); // Stop the default form submission
+
+            // 1. Run Client-Side Validation
+            if (!validateForm()) {
+                // If validation fails, stop and wait for user correction.
+                showMessage('Please correct the highlighted errors before submitting.', 'error');
+                return;
+            }
+
+            // Prepare for submission
+            submitButton.disabled = true;
+            submitButton.textContent = 'Submitting...';
+            submitButton.classList.add('cursor-not-allowed');
+            messageDiv.classList.add('hidden'); // Hide previous status
+
+            // 2. Collect form data
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            // Convert number fields from string to number/float for API
+            data.people_count = parseInt(data.people_count, 10);
+            data.entry_fee = parseFloat(data.entry_fee);
+
+            // 3. Send data to the backend
+            try {
+                const response = await fetch(BACKEND_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                // 4. Handle response
+                if (response.ok) {
+                    // Simulating a successful response structure
+                    // const result = await response.json(); 
+                    showMessage('✅ Event registered successfully! Thank you for your submission.', 'success');
+                    form.reset(); // Clear the form
+                    // Also clear any remaining error borders from the form reset
+                    document.querySelectorAll('input').forEach(input => input.classList.remove('error-border')); 
+                } else {
+                    // Handle server-side validation/errors (e.g., 400, 500)
+                    const errorData = await response.json().catch(() => ({})); // Attempt to parse JSON error
+                    const errorMsg = errorData.detail || errorData.message || `HTTP Error ${response.status}.`;
+                    showMessage(`❌ Submission Failed: ${errorMsg}`, 'error');
+                }
+            } catch (error) {
+                // Handle network errors (e.g., server unreachable)
+                console.error("Network Error during fetch:", error);
+                showMessage(`⚠️ Network Error: Could not reach the server. Please check your connection.`, 'error');
+            } finally {
+                // Reset button state
+                submitButton.disabled = false;
+                submitButton.textContent = 'Submit Event';
+                submitButton.classList.remove('cursor-not-allowed');
+            }
+        });
+
+    </script>
+
+</body>
+</html> 

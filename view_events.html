@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Events</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables for Theme Consistency --- */
+        :root {
+            --color-background: #f8fafc; /* Light blue-gray background */
+            --color-card-bg: #ffffff;
+            --color-border: #e2e8f0; /* Gray-200 */
+            --color-header-bg: #f1f5f9; /* Gray-100 */
+            --color-text-dark: #1e293b; /* Gray-800 */
+            --color-text-light: #64748b; /* Gray-500 */
+            --color-striping: #f8fafc; /* Lighter background for striped rows */
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- Global Body & Layout --- */
+        body {
+            /* Reset */
+            margin: 0;
+            padding: 0;
+            /* Layout */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            /* Appearance */
+            background-color: var(--color-background);
+            font-family: 'Inter', sans-serif;
+            color: var(--color-text-dark);
+            line-height: 1.5;
+        }
+
+        /* --- Main Card Container --- */
+        .card-container {
+            background-color: var(--color-card-bg);
+            padding: 2.5rem; 
+            border-radius: 1rem; 
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 50rem; /* Wider container for the table (max-w-3xl) */
+            border: 1px solid var(--color-border);
+        }
+
+        /* --- Header Styles --- */
+        .card-container h2 {
+            font-size: 1.875rem; /* Equivalent to text-2xl */
+            font-weight: 700; 
+            color: var(--color-text-dark);
+            margin-bottom: 1.5rem; 
+            text-align: center;
+        }
+
+        /* --- Table Styles --- */
+        .event-table {
+            width: 100%;
+            border-collapse: separate; /* Allows for border-radius on container */
+            border-spacing: 0;
+            overflow: hidden; /* Ensures rounded corners clip content */
+            border: 1px solid var(--color-border);
+            border-radius: 0.75rem;
+        }
+
+        /* Table Header (<thead>) */
+        .event-table thead tr {
+            background-color: var(--color-header-bg);
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .event-table th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.875rem; /* Equivalent to text-sm */
+            font-weight: 600;
+            color: var(--color-text-dark);
+            border-right: 1px solid var(--color-border);
+        }
+        
+        /* Remove border on last header column */
+        .event-table th:last-child {
+            border-right: none;
+        }
+
+        /* Table Body (<tbody>) and Data Cells (<td>) */
+        .event-table tbody tr {
+            transition: background-color 0.15s ease-in-out;
+            border-top: 1px solid var(--color-border);
+        }
+        
+        /* Striped Rows (equivalent to odd:bg-white and even:bg-gray-50) */
+        .event-table tbody tr:nth-child(even) {
+            background-color: var(--color-striping);
+        }
+
+        .event-table tbody tr:hover {
+            background-color: #f0f4f7; /* Slightly darker on hover */
+        }
+
+        .event-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.9375rem;
+            color: var(--color-text-dark);
+            border-right: 1px solid var(--color-border);
+        }
+        
+        /* Remove border on last data column */
+        .event-table td:last-child {
+            border-right: none;
+        }
+
+        /* No Events Message */
+        .event-table td[colspan="6"] {
+            text-align: center;
+            color: var(--color-text-light);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <h2>Registered Events</h2>
+        
+        <table class="event-table">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>Country</th>
+                    <th>State</th>
+                    <th>People</th>
+                    <th>Fee</th>
+                    <th>Image</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.event_name }}</td>
+                    <td>{{ event.event_date }}</td>
+                    <td>{{ event.country }}</td>
+                    <td>{{ event.state }}</td>
+                    <td>{{ event.people_count }}</td>
+                    <td>{{ event.entry_fee }}</td>
+                    <td>
+                        {% if event.event_photo_path %}
+                        <img src="/{{ event.event_photo_path }}" alt="Event image" style="max-height:100px; border-radius:8px;" />
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No events registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
